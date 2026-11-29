@@ -1,7 +1,7 @@
-diff --git a/src/dexed.cpp b/src/dexed.cpp
+diff --git a/Synth_Dexed/src/dexed.cpp b/src/dexed.cpp
 index 987b61a..46b7780 100644
---- a/src/dexed.cpp
-+++ b/src/dexed.cpp
+--- a/Synth_Dexed/src/dexed.cpp
++++ b/Synth_Dexed/src/dexed.cpp
 @@ -44,7 +44,7 @@ Dexed::Dexed(uint8_t maxnotes, uint32_t rate)
     samplerate{float32_t(rate)},
     max_notes{maxnotes},

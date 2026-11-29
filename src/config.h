@@ -63,28 +63,28 @@
 //
 #define PWM_PIN         20
 
-#define I2S_DATA_PIN    9
-#define I2S_BCLK_PIN    10
-#define I2S_LRCLK_PIN   11  // Implied by BCLK=10
+#define I2S_DATA_PIN    10
+#define I2S_BCLK_PIN    8
+#define I2S_LRCLK_PIN   9  // Implied by BCLK=10
 
-#define MIDI_UART       1
-#define MIDI_TX_PIN     4   // Not used at present
-#define MIDI_RX_PIN     5
+#define MIDI_UART       0
+#define MIDI_TX_PIN     3   // Not used at present
+#define MIDI_RX_PIN     1
 
-#define DEBUG_UART         0  // Provided here for info, but actually
-#define DEBUG_UART_TX_PIN  0  // has to be set in CMakeLists.txt
-#define DEBUG_UART_RX_PIN  1  // to be active...
+#define DEBUG_UART         1  // Provided here for info, but actually
+#define DEBUG_UART_TX_PIN  38  // has to be set in CMakeLists.txt
+#define DEBUG_UART_RX_PIN  31  // to be active...
 
-#define DISPLAY_I2C_BUS  1  // Pico GPIO are on either I2C bus 0 or 1
-#define DISPLAY_I2C_SDA  2
-#define DISPLAY_I2C_SCL  3
+#define DISPLAY_I2C_BUS  0  // Pico GPIO are on either I2C bus 0 or 1
+#define DISPLAY_I2C_SDA  4
+#define DISPLAY_I2C_SCL  5
 #define DISPLAY_I2C_ADDR 0x3C
 #define DISPLAY_W 128
 #define DISPLAY_H 32
 
 #define ENCODER_A_PIN   6
 #define ENCODER_B_PIN   7 // Not actually used - code assumes it is ENCODER_A_PIN + 1
-#define ENCODER_SW_PIN  8 // Not used
+#define ENCODER_SW_PIN  2 // Not used
 #define ENCODER_REV     0 // Reverse encoder sense (0 or 1)
 
 #endif

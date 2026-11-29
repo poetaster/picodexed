@@ -22,4 +22,8 @@ target_include_directories(synth_dexed INTERFACE ${CMAKE_CURRENT_LIST_DIR}/Synth
 	PRIVATE ${CMAKE_CURRENT_LIST_DIR}
 )
 
+# Pico build: provides boolean/constrain/millis/signed_saturate_rshift (dexed_if_common.h)
+# and excludes the Arduino-dependent Compressor class
+target_compile_definitions(synth_dexed PUBLIC RASPBERRYPI_PICO=1)
+
 target_link_libraries(synth_dexed PUBLIC pico_stdlib)

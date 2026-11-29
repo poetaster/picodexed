@@ -34,7 +34,9 @@
 #include "config.h"
 #include "dexedadaptor.h"
 #include "sounddevice.h"
+#ifdef USE_USB_MIDI
 #include "usbmidi.h"
+#endif
 #include "serialmidi.h"
 #include "display.h"
 #include "encoder.h"
@@ -101,7 +103,9 @@ private:
 private:
     CDexedAdapter      m_Dexed;
     CSoundDevice       m_SoundOutput;
+#ifdef USE_USB_MIDI
     CUSBMIDIDevice     m_USBMIDI;
+#endif
     CSerialMIDIDevice  m_SerialMIDI;
     CDisplay           m_Display;
     CRotaryEncoder     m_Encoder;

@@ -72,7 +72,9 @@ CPicoDexed::CPicoDexed ()
 :
     m_Dexed(PICODEXED_POLYPHONY,PICODEXED_SAMPLE_RATE),
     m_SoundOutput (),
+#ifdef USE_USB_MIDI
     m_USBMIDI (this),
+#endif
     m_SerialMIDI (this)
 {
     m_pPicoDexed = this;
@@ -104,11 +106,15 @@ bool CPicoDexed::Init (void)
     ProgramChange(m_nCurrentVoice);
 
     m_SoundOutput.Init (PICODEXED_SAMPLE_RATE);
+#ifdef USE_USB_MIDI
     m_USBMIDI.Init ();
+#endif
     m_SerialMIDI.Init ();
     
     m_SerialMIDI.SetChannel(MIDI_CHANNEL);
+#ifdef USE_USB_MIDI
     m_USBMIDI.SetChannel(MIDI_CHANNEL);
+#endif
 
     m_Encoder.Init(ENCODER_A_PIN, ENCODER_B_PIN);
     m_nRotation = 0;
@@ -126,7 +132,9 @@ bool CPicoDexed::Init (void)
 void CPicoDexed::Process (void)
 {
     //timingOn(2);
+#ifdef USE_USB_MIDI
     m_USBMIDI.Process ();
+#endif
     m_SerialMIDI.Process ();
 
     if (m_bDisplayChanged)
@@ -338,7 +346,9 @@ void CPicoDexed::SetMonoMode (bool bMono)
 
 void CPicoDexed::SetMIDIChannel (uint8_t ucChannel)
 {
+#ifdef USE_USB_MIDI
     m_USBMIDI.SetChannel (ucChannel);
+#endif
     m_SerialMIDI.SetChannel (ucChannel);
 
 }

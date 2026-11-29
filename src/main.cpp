@@ -35,7 +35,7 @@
 #include "pico_perf.h"
 
 #define POLYPHONY 8
-
+#define PICODEXED_OVERCLOCK 1
 CPicoDexed picoDexed;
 
 int main(void) {

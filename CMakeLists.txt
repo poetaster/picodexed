@@ -1,8 +1,22 @@
 cmake_minimum_required(VERSION 3.13)
+# initialize pico-sdk from GIT
+# (note this can come from environment, CMake cache etc)
+set(PICO_SDK_FETCH_FROM_GIT on)
+
+# Route printf/stdio over a USB CDC serial port (tinyusb CDC class).
+# Must be set BEFORE pico_sdk_init() - the SDK expands it while initializing.
+# pico-sdk ships its own CDC tusb_config.h + descriptors when the app has none.
+set(PICO_STDIO_USB ON)
+
 include(pico_sdk_import.cmake)
 include(pico_extras_import.cmake)
 project(picodexed)
 pico_sdk_init()
+
+# USB MIDI (TinyUSB) support - set to ON to add the USB MIDI device
+# (plain set(), not option(), so editing this line always takes effect)
+set(USE_USB_MIDI OFF)
+
 add_executable(picodexed)
 
 target_sources(picodexed PUBLIC
@@ -13,12 +27,18 @@ target_sources(picodexed PUBLIC
     ${CMAKE_CURRENT_LIST_DIR}/src/serialmidi.cpp
     ${CMAKE_CURRENT_LIST_DIR}/src/sounddevice.cpp
     ${CMAKE_CURRENT_LIST_DIR}/src/display.cpp
-    ${CMAKE_CURRENT_LIST_DIR}/src/usbmidi.cpp
-    ${CMAKE_CURRENT_LIST_DIR}/src/usbtask.c
-    ${CMAKE_CURRENT_LIST_DIR}/src/usb_descriptors.c
     ${CMAKE_CURRENT_LIST_DIR}/libs/ssd1306.c
     ${CMAKE_CURRENT_LIST_DIR}/libs/encoder.cpp
 )
+
+if (USE_USB_MIDI)
+    target_sources(picodexed PUBLIC
+        ${CMAKE_CURRENT_LIST_DIR}/src/usbmidi.cpp
+        ${CMAKE_CURRENT_LIST_DIR}/src/usbtask.c
+        ${CMAKE_CURRENT_LIST_DIR}/src/usb_descriptors.c
+    )
+    target_compile_definitions(picodexed PUBLIC USE_USB_MIDI=1)
+endif()
 
 add_subdirectory(synth_dexed)
 
@@ -33,9 +53,13 @@ target_include_directories(picodexed PUBLIC
 # PIO libs build
 pico_generate_pio_header(picodexed ${CMAKE_CURRENT_LIST_DIR}/libs/pio_rotary_encoder.pio)
 
-# In addition to pico_stdlib required for common PicoSDK functionality, add dependency on tinyusb_device
-# for TinyUSB device support and tinyusb_board for the additional board support library used by the example
-target_link_libraries(picodexed PUBLIC synth_dexed pico_stdlib pico_multicore tinyusb_device tinyusb_board pico_audio_i2s pico_audio_pwm hardware_i2c hardware_pio)
+# In addition to pico_stdlib required for common PicoSDK functionality, pico_audio_i2s/pwm provide
+# audio output, and (optionally) tinyusb_device/tinyusb_board provide USB MIDI support
+target_link_libraries(picodexed PUBLIC synth_dexed pico_stdlib pico_multicore pico_audio_i2s pico_audio_pwm hardware_i2c hardware_pio)
+
+if (USE_USB_MIDI)
+    target_link_libraries(picodexed PUBLIC tinyusb_device tinyusb_board)
+endif()
 
 target_compile_definitions(picodexed PRIVATE
     PICO_AUDIO_I2S_MONO_OUTPUT=1

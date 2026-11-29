@@ -1,7 +1,7 @@
-diff --git a/src/dexed.h b/src/dexed.h
+diff --git a/Synth_Dexed/src/dexed.h b/src/dexed.h
 index 8d91150..eb7caf2 100644
---- a/src/dexed.h
-+++ b/src/dexed.h
+--- a/Synth_Dexed/src/dexed.h
++++ b/Synth_Dexed/src/dexed.h
 @@ -47,6 +47,9 @@
  #include "EngineMsfa.h"
  #include "EngineMkI.h"

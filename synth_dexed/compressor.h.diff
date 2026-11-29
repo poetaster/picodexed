@@ -1,7 +1,7 @@
-diff --git a/src/compressor.h b/src/compressor.h
+diff --git a/Synth_Dexed/src/compressor.h b/src/compressor.h
 index 808cd30..0cba234 100644
---- a/src/compressor.h
-+++ b/src/compressor.h
+--- a/Synth_Dexed/src/compressor.h
++++ b/Synth_Dexed/src/compressor.h
 @@ -16,6 +16,7 @@
  #define _COMPRESSOR_H
  
