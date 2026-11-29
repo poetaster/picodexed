@@ -84,7 +84,8 @@
 
 #define ENCODER_A_PIN   6
 #define ENCODER_B_PIN   7 // Not actually used - code assumes it is ENCODER_A_PIN + 1
-#define ENCODER_SW_PIN  2 // Not used
+#define ENCODER_SW_PIN  2 // Encoder push-button (active low): release = next bank
+#define ENCODER_BTN_DEBOUNCE_MS 30  // Button debounce time
 #define ENCODER_REV     0 // Reverse encoder sense (0 or 1)
 
 #endif

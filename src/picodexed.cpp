@@ -119,6 +119,13 @@ bool CPicoDexed::Init (void)
     m_Encoder.Init(ENCODER_A_PIN, ENCODER_B_PIN);
     m_nRotation = 0;
 
+    // Encoder push-button: input with pull-up, active low
+    gpio_init(ENCODER_SW_PIN);
+    gpio_set_dir(ENCODER_SW_PIN, GPIO_IN);
+    gpio_pull_up(ENCODER_SW_PIN);
+    m_bBtnPressed = !gpio_get(ENCODER_SW_PIN);
+    m_nBtnTime = time_us_64();
+
     printf("Starting audio processing...");
 
     // Start the multicore application - all sound processing will happen in core 1.
@@ -174,6 +181,28 @@ void CPicoDexed::Process (void)
         // Ignore
     }
     m_nRotation = nNewRot;
+
+    // Encoder button (active low): on release, jump to the next bank,
+    // keeping the current voice number within the bank.
+    // Debounced: a state change fter ENCODER_BTN_DEBOUNCE_MS 
+    {
+        bool bRaw = !gpio_get(ENCODER_SW_PIN);
+        if (bRaw != m_bBtnPressed &&
+            (time_us_64() - m_nBtnTime) >=
+                (uint64_t)ENCODER_BTN_DEBOUNCE_MS * 1000)
+        {
+            bool bReleased = !m_bBtnPressed;
+            m_bBtnPressed = bRaw;
+            m_nBtnTime = time_us_64();
+            if (bReleased)
+            {
+                unsigned nNextBank = (m_nCurrentBank + 1) % m_nBanks;
+                BankSelectLSB(nNextBank);
+                ProgramChange(m_nCurrentVoice);
+                printf("Button: bank %d voice %d\n", m_nCurrentBank, m_nCurrentVoice);
+            }
+        }
+    }
     //timingOff(2);
 }
 

@@ -118,6 +118,8 @@ private:
     unsigned m_nVolume;
     bool m_bDisplayChanged;
     int  m_nRotation;
+    bool m_bBtnPressed;     // Debounced encoder button state (true = pressed)
+    uint64_t m_nBtnTime;    // time_us_64() of last accepted button state change
 };
 
 #endif
