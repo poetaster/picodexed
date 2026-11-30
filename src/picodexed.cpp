@@ -352,6 +352,16 @@ void CPicoDexed::SetMasterTune (uint8_t nTuning)
     }
 }
 
+void CPicoDexed::SetLFOSpeed (uint8_t nSpeed)
+{
+    m_Dexed.setLFOSpeed(nSpeed);
+}
+
+void CPicoDexed::SetLFOWaveform (uint8_t nWave)
+{
+    m_Dexed.setLFOWaveform(nWave);
+}
+
 void CPicoDexed::SetPitchBend (uint8_t nVal1, uint8_t nVal2)
 {
     if (nVal1 < 128 && nVal2 < 128)

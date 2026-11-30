@@ -73,6 +73,8 @@ public:
     void SetSustain (uint8_t nSustain);
     void SetPortamento (uint8_t nPortamento);
     void SetMasterTune (uint8_t nTuning);
+    void SetLFOSpeed (uint8_t nSpeed);
+    void SetLFOWaveform (uint8_t nWave);
     void SetPitchBend (uint8_t nVal1, uint8_t nVal2);
     void SetMonoMode (bool bMono);
 

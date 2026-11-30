@@ -478,6 +478,32 @@ void CMIDIDevice::MIDIMessageHandler (void)
                         }
                         break;
                         
+                    // Minilab 3 rotary encoders
+                    case 17: // Slider 4 → Volume
+                        m_pSynth->SetVolume(m_Message.d2);
+                        break;
+
+                    case 18: // Enc 6 → Breath
+                        m_pSynth->SetBreathControl(m_Message.d2);
+                        break;
+
+                    case 71: // Enc 2 → LFO Waveform
+                        m_pSynth->SetLFOWaveform(m_Message.d2);
+                        break;
+
+                    case 74: // Enc 1 → LFO Speed
+                        m_pSynth->SetLFOSpeed(m_Message.d2);
+                        break;
+
+                    case 76: // Enc 3 → Foot/Pedal
+                        m_pSynth->SetFootControl(m_Message.d2);
+                        break;
+
+                    // Minilab 3 sliders
+                    case 85: // Slider 3 → Master Tune
+                        m_pSynth->SetMasterTune(m_Message.d2);
+                        break;
+
                     default:
                         // Unsupported
                         break;
