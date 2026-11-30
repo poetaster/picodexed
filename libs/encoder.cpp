@@ -36,7 +36,7 @@ CRotaryEncoder::CRotaryEncoder(void)
 
 bool CRotaryEncoder::Init(uint rotary_encoder_A, uint rotary_encoder_B_dummy)
 {
-    PIO pio = pio1;
+    PIO pio = pio0;
     sm = pio_claim_unused_sm(pio, true);
     assert(sm != -1); // No free state machine...
 
@@ -60,10 +60,10 @@ bool CRotaryEncoder::Init(uint rotary_encoder_A, uint rotary_encoder_B_dummy)
     // significant bit (LSB), no autopush
     sm_config_set_in_shift(&c, false, false, 0);
     // set the IRQ handler
-    irq_set_exclusive_handler(PIO1_IRQ_0, pio_irq_handler);
+    irq_set_exclusive_handler(PIO0_IRQ_0, pio_irq_handler);
     // enable the IRQ
-    irq_set_enabled(PIO1_IRQ_0, true);
-    pio1_hw->inte0 = PIO_IRQ0_INTE_SM0_BITS | PIO_IRQ0_INTE_SM1_BITS;
+    irq_set_enabled(PIO0_IRQ_0, true);
+    pio0_hw->inte0 = PIO_IRQ0_INTE_SM0_BITS | PIO_IRQ0_INTE_SM1_BITS;
     // init the sm.
     // Note: the program starts after the jump table -> initial_pc = 16
     pio_sm_init(pio, sm, 16, &c);
@@ -87,15 +87,15 @@ int CRotaryEncoder::GetRotation(void)
 void CRotaryEncoder::pio_irq_handler()
 {
     // test if irq 0 was raised
-    if (pio1_hw->irq & 1)
+    if (pio0_hw->irq & 1)
     {
         rotation = rotation - 1;
     }
     // test if irq 1 was raised
-    if (pio1_hw->irq & 2)
+    if (pio0_hw->irq & 2)
     {
         rotation = rotation + 1;
     }
     // clear both interrupts
-    pio1_hw->irq = 3;
+    pio0_hw->irq = 3;
 }

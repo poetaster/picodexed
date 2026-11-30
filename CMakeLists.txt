@@ -8,6 +8,14 @@ set(PICO_SDK_FETCH_FROM_GIT on)
 # pico-sdk ships its own CDC tusb_config.h + descriptors when the app has none.
 set(PICO_STDIO_USB ON)
 
+# Pico 2 with RP2350 in the 48-GPIO "B" package (our hardware). The stock
+# "pico2" board definition targets the 30-GPIO "A" package, which breaks PIO
+# routing for pins 32-47 (the rotary knobs). See src/boards/pico2b.h.
+# Must be set BEFORE pico_sdk_init().
+set(PICO_BOARD pico2b CACHE STRING "Board type in use" FORCE)
+# Let the SDK's board discovery find the project-local board header.
+set(PICO_BOARD_HEADER_DIRS ${CMAKE_CURRENT_LIST_DIR}/src/boards)
+
 include(pico_sdk_import.cmake)
 include(pico_extras_import.cmake)
 project(picodexed)
@@ -21,6 +29,7 @@ add_executable(picodexed)
 
 target_sources(picodexed PUBLIC
     ${CMAKE_CURRENT_LIST_DIR}/src/main.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/src/fault.cpp
     ${CMAKE_CURRENT_LIST_DIR}/src/pico_perf.cpp
     ${CMAKE_CURRENT_LIST_DIR}/src/mididevice.cpp
     ${CMAKE_CURRENT_LIST_DIR}/src/picodexed.cpp
@@ -29,6 +38,8 @@ target_sources(picodexed PUBLIC
     ${CMAKE_CURRENT_LIST_DIR}/src/display.cpp
     ${CMAKE_CURRENT_LIST_DIR}/libs/ssd1306.c
     ${CMAKE_CURRENT_LIST_DIR}/libs/encoder.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/libs/knob.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/libs/knobs.cpp
 )
 
 if (USE_USB_MIDI)
@@ -50,7 +61,7 @@ target_include_directories(picodexed PUBLIC
     ${CMAKE_CURRENT_LIST_DIR}/synth_dexed
 )
 
-# PIO libs build
+# PIO header generation (required by libs/encoder.h for the original encoder)
 pico_generate_pio_header(picodexed ${CMAKE_CURRENT_LIST_DIR}/libs/pio_rotary_encoder.pio)
 
 # In addition to pico_stdlib required for common PicoSDK functionality, pico_audio_i2s/pwm provide

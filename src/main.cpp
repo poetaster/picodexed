@@ -33,10 +33,32 @@
 #include "arm_math.h"
 #include "picodexed.h"
 #include "pico_perf.h"
+#include "knobs.h"
 
 #define POLYPHONY 8
 #define PICODEXED_OVERCLOCK 1
 CPicoDexed picoDexed;
+static uint8_t s_tune=64, s_mw=0, s_breath=0;
+static bool    s_sus=false, s_portMode=false;
+
+static void ProcessAdditionalKnobs(void){
+    int d;
+    // enc 32/33 -> SetMasterTune (0-127)
+    d=knob_delta(0);
+    if(d){ int v=(int)s_tune+d; v=v<0?0:(v>127?127:v); s_tune=(uint8_t)v;
+           picoDexed.SetMasterTune(s_tune); }
+    // btn 34 -> toggle sustain
+    if(knob_released(0)){ s_sus=!s_sus; picoDexed.SetSustain(s_sus?100:0); }
+    // enc 36/37 -> SetBreathControl (0-127)
+    d=knob_delta(1);
+    if(d){ int v=(int)s_breath+d; v=v<0?0:(v>127?127:v); s_breath=(uint8_t)v;
+           picoDexed.SetBreathControl(s_breath); }
+    // btn 35 -> toggle portamento mode (RETAIN/FOLLOW)
+    if(knob_released(1)){ s_portMode=!s_portMode; picoDexed.setPortamentoMode(s_portMode?1:0); }
+    // enc 39/40 -> SetModWheel (0-127)
+    d=knob_delta(2);
+    if(d){ int v=(int)s_mw+d; v=v<0?0:(v>127?127:v); s_mw=(uint8_t)v; picoDexed.SetModWheel(s_mw); }
+}
 
 int main(void) {
   // Overclock the Pico to 250MHz instead of the default 133MHz.
@@ -66,11 +88,13 @@ int main(void) {
   sleep_ms(500);
   
   picoDexed.Init();
+  knobs_init();
 
   ledFlash(3);
   
   while (1) {
     picoDexed.Process();
+    ProcessAdditionalKnobs();
   }
   
   return 0;
