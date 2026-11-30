@@ -35,7 +35,6 @@
 #define PROGMEM 
 #include "voices.h"
 
-#define NUM_BANKS 8
 #define NUM_VOICES 32
 #define VOICE_SYX_SIZE 128
 #define VOICE_SIZE 156
@@ -92,14 +91,7 @@ bool CPicoDexed::Init (void)
 
     InitControllers();
     m_nBanks = sizeof(progmem_bank) / (NUM_VOICES*VOICE_SYX_SIZE);
-    if (m_nBanks != NUM_BANKS)
-    {
-        printf("Note: Number of banks is different to NUM_BANKS\n");
-    }
-    else
-    {
-        printf("Number of Voice Banks=%d\n",m_nBanks);
-    }
+    printf("Number of Voice Banks=%d\n",m_nBanks);
     m_nCurrentBank = 0;
     m_nCurrentVoice = 0;
     m_bBankSel = false;
@@ -159,8 +151,8 @@ void CPicoDexed::Process (void)
     {
         // Increasing
         int nNext = m_nCurrentBank*NUM_VOICES + m_nCurrentVoice + 1;
-        if (nNext >= NUM_BANKS*NUM_VOICES) nNext = 0;
-        BankSelectLSB((nNext / NUM_VOICES) % NUM_BANKS);
+        if (nNext >= m_nBanks*NUM_VOICES) nNext = 0;
+        BankSelectLSB((nNext / NUM_VOICES) % m_nBanks);
         ProgramChange(nNext % NUM_VOICES);
         sleep_ms(20);
     }
@@ -172,8 +164,8 @@ void CPicoDexed::Process (void)
     {
         // Decreasing
         int nNext = m_nCurrentBank*NUM_VOICES + m_nCurrentVoice - 1;
-        if (nNext < 0) nNext = NUM_BANKS*NUM_VOICES - 1;
-        BankSelectLSB((nNext / NUM_VOICES) % NUM_BANKS);
+        if (nNext < 0) nNext = m_nBanks*NUM_VOICES - 1;
+        BankSelectLSB((nNext / NUM_VOICES) % m_nBanks);
         ProgramChange(nNext % NUM_VOICES);
         sleep_ms(20);
     }
@@ -263,7 +255,7 @@ void CPicoDexed::BankSelectMSB (uint8_t ucMSB)
 
 void CPicoDexed::BankSelectLSB (uint8_t ucLSB)
 {
-    ucLSB = ucLSB % NUM_BANKS;
+    ucLSB = ucLSB % m_nBanks;
     // Change bank.
     // NB: Requires a ProgramChange too to select a new voice
     m_nCurrentBank = ucLSB;
