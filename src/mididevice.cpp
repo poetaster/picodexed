@@ -64,6 +64,44 @@ uint8_t CMIDIDevice::GetChannel (void)
     return m_ucChannel;
 }
 
+void CMIDIDevice::MiniLabProgram (uint8_t ucPos)
+{
+    // Minilab 3 general encoder (CC 0x72)
+    //   0x41/0x42 = one voice up, 0x3F/0x3E = one voice down.
+    if (ucPos == 0x40) { return; } // home - nothing to do
+
+    int16_t nStep = (ucPos >= 0x41) ? 1 : -1; // right = up, left = down
+    int32_t nProgram = (int32_t)m_pSynth->GetCurrentProgram () + nStep;
+    if (nProgram < 0)
+    {
+        nProgram = 0;
+    }
+    else if (nProgram >= (int32_t)m_pSynth->GetNumVoices ())
+    {
+        nProgram = m_pSynth->GetNumVoices () - 1;
+    }
+
+    // bank first: a ProgramChange would otherwise remap the voice to bank 0
+    m_pSynth->BankSelectLSB ((uint8_t)m_pSynth->GetCurrentBank ());
+    m_pSynth->ProgramChange ((uint8_t)nProgram);
+}
+
+void CMIDIDevice::MiniLabBank (void)
+{
+    // Minilab 3 general encoder button (CC 0x73) - cycle to the next bank,
+    // reloading the current voice in that bank.
+    if (m_pSynth->GetNumBanks () == 0)
+    {
+        return;
+    }
+
+    unsigned nBank = (m_pSynth->GetCurrentBank () + 1) % m_pSynth->GetNumBanks ();
+    m_pSynth->BankSelectLSB ((uint8_t)nBank);
+
+    // NB: BankSelectLSB only arms the bank, a ProgramChange loads the voice
+    m_pSynth->ProgramChange ((uint8_t)m_pSynth->GetCurrentProgram ());
+}
+
 MidiType CMIDIDevice::ParseStatus (uint8_t ucStatus)
 {
     if (ucStatus < 0x80) {
@@ -479,6 +517,9 @@ void CMIDIDevice::MIDIMessageHandler (void)
                         break;
                         
                     // Minilab 3 rotary encoders
+                    // 
+                    // in hex 72 is the general encoder 42 right or 3F left
+                    // in hex 73 is the general encoder button 7F on, 00 off
                     case 17: // Slider 4 → Volume
                         m_pSynth->SetVolume(m_Message.d2);
                         break;
@@ -500,8 +541,27 @@ void CMIDIDevice::MIDIMessageHandler (void)
                         break;
 
                     // Minilab 3 sliders
+                    case 82: // Slider 1 → Filter Cutoff
+                        m_pSynth->SetFilterCutoff(m_Message.d2);
+                        break;
+
+                    case 83: // Slider 2 → Filter Resonance
+                        m_pSynth->SetFilterResonance(m_Message.d2);
+                        break;
+
                     case 85: // Slider 3 → Master Tune
                         m_pSynth->SetMasterTune(m_Message.d2);
+                        break;
+
+                    case 114: // General encoder → Program (step up/down per detent)
+                        MiniLabProgram (m_Message.d2);
+                        break;
+
+                    case 115: // General encoder button → next bank (on press)
+                        if (m_Message.d2 >= 64) // 0x7F pressed, 0x00 released
+                        {
+                            MiniLabBank ();
+                        }
                         break;
 
                     default:

@@ -84,13 +84,13 @@ int main(void) {
 //  timingInit(2);
 //  timingInit(3);
   
-  ledFlash(2);
-  sleep_ms(500);
+  ledFlash(1);
+  sleep_ms(200);
   
   picoDexed.Init();
   knobs_init();
 
-  ledFlash(3);
+  ledFlash(2);
   
   while (1) {
     picoDexed.Process();

@@ -262,6 +262,26 @@ void CPicoDexed::BankSelectLSB (uint8_t ucLSB)
     m_bBankSel = true;
 }
 
+unsigned CPicoDexed::GetNumBanks (void)
+{
+    return m_nBanks;
+}
+
+unsigned CPicoDexed::GetNumVoices (void)
+{
+    return NUM_VOICES;
+}
+
+unsigned CPicoDexed::GetCurrentBank (void)
+{
+    return m_nCurrentBank;
+}
+
+unsigned CPicoDexed::GetCurrentProgram (void)
+{
+    return m_nCurrentVoice;
+}
+
 void CPicoDexed::InitControllers (void)
 {
     m_Dexed.setGain((uint8_t)127); // Full volume
@@ -350,6 +370,19 @@ void CPicoDexed::SetMasterTune (uint8_t nTuning)
     {
         m_Dexed.setMasterTune(nTuning);
     }
+}
+
+void CPicoDexed::SetFilterCutoff (uint8_t nCutoff)
+{
+    // PluginFx expects a normalized value: 0.0 = fully closed (60 Hz),
+    // 1.0 = fully open (bypass). It maps that to 60 Hz .. 19 kHz internally.
+    m_Dexed.setFilterCutoff ((float)nCutoff / 127.0f);
+}
+
+void CPicoDexed::SetFilterResonance (uint8_t nResonance)
+{
+    // 0..127 -> 0 .. 0.991 (PluginFx's maximum).
+    m_Dexed.setFilterResonance (0.991f * (float)nResonance / 127.0f);
 }
 
 void CPicoDexed::SetLFOSpeed (uint8_t nSpeed)

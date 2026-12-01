@@ -114,6 +114,9 @@ public:
     void SetChannel (uint8_t ucChannel);
     uint8_t GetChannel (void);
 
+    void MiniLabProgram (uint8_t ucPos);   // Encoder rotation → program up/down
+    void MiniLabBank (void);               // Encoder button press → next bank
+
     virtual void Send (const uint8_t *pMessage, size_t nLength) {}
     virtual bool Read (uint8_t *pData) { return false; }
 
