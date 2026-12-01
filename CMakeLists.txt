@@ -39,6 +39,7 @@ target_sources(picodexed PUBLIC
     ${CMAKE_CURRENT_LIST_DIR}/libs/encoder.cpp
     ${CMAKE_CURRENT_LIST_DIR}/libs/knob.cpp
     ${CMAKE_CURRENT_LIST_DIR}/libs/knobs.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/libs/cv.cpp
 )
 
 if (USE_USB_MIDI)
@@ -65,7 +66,7 @@ pico_generate_pio_header(picodexed ${CMAKE_CURRENT_LIST_DIR}/libs/pio_rotary_enc
 
 # In addition to pico_stdlib required for common PicoSDK functionality, pico_audio_i2s/pwm provide
 # audio output, and (optionally) tinyusb_device/tinyusb_board provide USB MIDI support
-target_link_libraries(picodexed PUBLIC synth_dexed pico_stdlib pico_multicore pico_audio_i2s pico_audio_pwm hardware_i2c hardware_pio)
+target_link_libraries(picodexed PUBLIC synth_dexed pico_stdlib pico_multicore pico_audio_i2s pico_audio_pwm hardware_adc hardware_i2c hardware_pio)
 
 if (USE_USB_MIDI)
     target_link_libraries(picodexed PUBLIC tinyusb_device tinyusb_board)
