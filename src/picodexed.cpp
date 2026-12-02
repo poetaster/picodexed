@@ -372,6 +372,11 @@ void CPicoDexed::SetMasterTune (uint8_t nTuning)
     }
 }
 
+uint8_t CPicoDexed::GetMasterTune (void)
+{
+    return m_Dexed.lastMasterTune();
+}
+
 void CPicoDexed::SetFilterCutoff (uint8_t nCutoff)
 {
     // PluginFx expects a normalized value: 0.0 = fully closed (60 Hz),
@@ -383,6 +388,18 @@ void CPicoDexed::SetFilterResonance (uint8_t nResonance)
 {
     // 0..127 -> 0 .. 0.991 (PluginFx's maximum).
     m_Dexed.setFilterResonance (0.991f * (float)nResonance / 127.0f);
+}
+
+uint8_t CPicoDexed::GetFilterCutoff (void)
+{
+    // Inverse of SetFilterCutoff: the engine stores 0.0 .. 1.0
+    return (uint8_t)(m_Dexed.getFilterCutoff() * 127.0f + 0.5f);
+}
+
+uint8_t CPicoDexed::GetFilterResonance (void)
+{
+    // Inverse of SetFilterResonance: the engine stores 0.0 .. 0.991
+    return (uint8_t)(m_Dexed.getFilterResonance() / 0.991f * 127.0f + 0.5f);
 }
 
 void CPicoDexed::SetLFOSpeed (uint8_t nSpeed)

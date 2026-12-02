@@ -77,8 +77,11 @@ public:
     void SetSustain (uint8_t nSustain);
     void SetPortamento (uint8_t nPortamento);
     void SetMasterTune (uint8_t nTuning);
+    uint8_t GetMasterTune (void);
     void SetFilterCutoff (uint8_t nCutoff);
+    uint8_t GetFilterCutoff (void);
     void SetFilterResonance (uint8_t nResonance);
+    uint8_t GetFilterResonance (void);
     void SetLFOSpeed (uint8_t nSpeed);
     void SetLFOWaveform (uint8_t nWave);
     void SetPitchBend (uint8_t nVal1, uint8_t nVal2);

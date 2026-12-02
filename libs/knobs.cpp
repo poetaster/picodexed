@@ -33,28 +33,26 @@ bool knob_released(int i)
   return ( i>=0 && i<NUM_ADDL_KNOBS )? s_knob[i].Released():false;
 }
 
-// Parameter state for the additional knobs/buttons. Each encoder
-// remembers its current value so deltas apply relatively, and each
-// button remembers its on/off mode.
-static uint8_t s_tune   = 64;  // master tune
-static uint8_t s_breath = 0;   // breath control
-static uint8_t s_mw     = 0;   // mod wheel
-static bool    s_sus      = false;  // sustain on/off
-static bool    s_portMode = false;  // false = RETAIN, true = FOLLOW
+// Button state (each button toggles a synth mode)
+static bool s_sus      = false;  // sustain on/off
+static bool s_portMode = false;  // false = RETAIN, true = FOLLOW
 
 // Apply a knob delta to a 0-127 parameter, clamped at both ends.
-static uint8_t applyDelta(uint8_t &value, int delta)
+static uint8_t applyDelta(uint8_t current, int delta)
 {
-    value = (uint8_t)std::clamp((int)value + delta, 0, 127);
-    return value;
+    return (uint8_t)std::clamp((int)current + delta, 0, 127);
 }
 
 void ProcessAdditionalKnobs(CPicoDexed &synth)
 {
-    // enc 32/33 -> master tune (0-127)
-    int d = knob_delta(0);
+    int d;
+
+    // enc 32/33 -> master tune. The delta applies to the synth's current
+    // value rather than a locally tracked one, so it also works after a
+    // MIDI message has changed the tune.
+    d = knob_delta(0);
     if (d != 0)
-        synth.SetMasterTune(applyDelta(s_tune, d));
+        synth.SetMasterTune(applyDelta(synth.GetMasterTune(), d));
 
     // btn 34 -> toggle sustain
     if (knob_released(0))
@@ -63,10 +61,10 @@ void ProcessAdditionalKnobs(CPicoDexed &synth)
         synth.SetSustain(s_sus ? 100 : 0);
     }
 
-    // enc 36/37 -> breath control (0-127)
+    // enc 36/37 -> filter cutoff
     d = knob_delta(1);
     if (d != 0)
-        synth.SetBreathControl(applyDelta(s_breath, d));
+        synth.SetFilterCutoff(applyDelta(synth.GetFilterCutoff(), d));
 
     // btn 35 -> toggle portamento mode (RETAIN/FOLLOW)
     if (knob_released(1))
@@ -75,9 +73,9 @@ void ProcessAdditionalKnobs(CPicoDexed &synth)
         synth.setPortamentoMode(s_portMode ? 1 : 0);
     }
 
-    // enc 39/40 -> mod wheel (0-127)
+    // enc 39/40 -> filter resonance
     d = knob_delta(2);
     if (d != 0)
-        synth.SetModWheel(applyDelta(s_mw, d));
+        synth.SetFilterResonance(applyDelta(synth.GetFilterResonance(), d));
 }
 
