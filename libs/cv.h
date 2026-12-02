@@ -51,7 +51,7 @@ public:
     bool     ReadChanged (uint16_t *pVal, int deadband);
 
 private:
-    uint     chan_;      // ADC channel
+    uint     channel;      // ADC channel
     int      avg_;       // moving-average depth
     bool     ok_;
     uint16_t last_;
@@ -71,19 +71,19 @@ public:
     };
 
     // threshold_adc: gate counts as on only above this ADC value
-    bool    Init (uint gpio, uint16_t threshold_adc, uint debounce_ms, uint refractory_ms);
+    bool    Init (uint gpio, uint16_t threshold_adc, uint debounce_ms, uint reject_ms);
     Event   Poll (void);
 
     bool     Level (void);   // debounced gate level
     uint16_t Raw   (void);   // last averaged gate read (0..4095)
 
 private:
-    uint     chan_;
-    uint16_t thr_;
-    uint64_t debounce_us_;
-    uint64_t refractory_us_; // rising edge within this of an accepted falling edge = settling, not a trigger
-    bool     level_;
-    bool     reported_;
+    uint     channel;
+    uint16_t thresh;
+    uint64_t debounce_us;
+    uint64_t reject_us; // rising edge within this of an accepted falling edge = settling, not a trigger
+    bool     level;
+    bool     recorded;
     uint64_t t_;
     uint64_t t_off_;
     uint16_t raw_;
@@ -99,5 +99,11 @@ bool cv_changed(int idx, uint16_t *pVal); // idx 1..3 = CV2..CV4
 bool gate_level (void);            // debounced gate level (for debug)
 uint16_t gate_raw  (void);         // last raw gate read (for debug)
 uint16_t cv1_raw   (void);         // current CV1 read (for debug)
+
+// CV -> synth glue called from the main loop: gate/note retrigger plus
+// CV2..CV4 -> filter/LFO. Defined in cv.cpp along with its state
+// (s_gateOn etc.) and the CV1_RETRIG_STEP hysteresis constant.
+class CPicoDexed;
+void ProcessCV(CPicoDexed &picoDexed);
 
 #endif

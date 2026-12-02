@@ -55,7 +55,7 @@ bool CKnob::Init (uint pinA, uint pinB, uint pinSW, bool invert, uint debounce_m
         gpio_set_dir(p, GPIO_IN);
         gpio_pull_up(p);
     }
-    // Prime the state so the first ReadDelta() has a valid reference
+    // Initial state so the first ReadDelta() has a valid reference
     state_ = (gpio_get(pinB_) << 1) | gpio_get(pinA_);
 
     // Init button state from the current level so a held-at-boot

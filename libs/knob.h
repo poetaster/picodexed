@@ -38,8 +38,7 @@
 // Simple GPIO-sampled rotary encoder with push button.
 // A/B are polled in quadrature at the caller's loop rate (Process());
 // 4 transitions = 1 detent. Button is pull-up, active low, time-debounced.
-// (The PIO CRotaryEncoder class is single-instance, so additional
-//  encoders are handled this way - plenty for knob-speed rotation.)
+
 class CKnob
 {
 public:
