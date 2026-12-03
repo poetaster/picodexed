@@ -65,7 +65,7 @@
 
 #define I2S_DATA_PIN    10
 #define I2S_BCLK_PIN    8
-#define I2S_LRCLK_PIN   9  // Implied by BCLK=10
+#define I2S_LRCLK_PIN   9  //  BCLK+1
 
 #define MIDI_UART       0
 #define MIDI_TX_PIN     3   // Not used at present

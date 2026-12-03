@@ -1,29 +1,6 @@
 /*
-// Simple DIY Electronic Music Projects - picoDexed
-//    diyelectromusic.wordpress.com
-//
-// Some aspects of this code are based on the MiniDexed and Synth_Dexed projects.
-// See CREDITS listed here for details: https://github.com/diyelectromusic/picodexed
-
-      MIT License
-
-      Copyright (c) 2025 diyelectromusic (Kevin)
-
-      Permission is hereby granted, free of charge, to any person obtaining a copy of
-      this software and associated documentation files (the "Software"), to deal in
-      the Software without restriction, including without limitation the rights to
-      use, copy, modify, merge, publish, distribute, sublicense, or sell copies of
-      the Software, and to permit persons to whom the Software is furnished to do so,
-      subject to the following conditions:
-
-      The above copyright notice and this permission notice shall be included in all
-      copies or substantial portions of the Software.
-
-      THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-      IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
-      FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
-      COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
-      IN AN ACTION OF CONTRACT, TORT OR OTHERWISE.
+ * blueprint@poetaster.de https://www.poetaster.org
+ * cv handling shim for marvelousMI hardware
 */
 #ifndef _cv_h
 #define _cv_h
@@ -36,7 +13,9 @@
 
 // Analog CV input on an RP2350B ADC pin (GPIO 40-47 = ADC channels 0-7).
 // Moving-average smoothing (same convention as the MarvelousMI firmware:
-// 15 reads), plus a change deadband so callers only see real movement.
+// 15 reads), plus a minimum change so callers only see real movement.
+// the original convention from pikobeats (hslip) included potlocking
+// which also accounted for funtion changes. we will probably need this
 class CCVInput
 {
 public:
@@ -46,9 +25,9 @@ public:
     // Averaged ADC value, 0..4095
     uint16_t Read (void);
 
-    // True (and *pVal updated) when the value moved by at least deadband
+    // True (and *pVal updated) when the value moved by at least minchange
     // counts since the last report
-    bool     ReadChanged (uint16_t *pVal, int deadband);
+    bool     ReadChanged (uint16_t *pVal, int minChange);
 
 private:
     uint     channel;      // ADC channel

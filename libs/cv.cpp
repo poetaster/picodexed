@@ -1,29 +1,6 @@
 /*
-// Simple DIY Electronic Music Projects - picoDexed
-//    diyelectromusic.wordpress.com
-//
-// Some aspects of this code are based on the MiniDexed and Synth_Dexed projects.
-// See CREDITS listed here for details: https://github.com/diyelectromusic/picodexed
-
-      MIT License
-
-      Copyright (c) 2025 diyelectromusic (Kevin)
-
-      Permission is hereby granted, free of charge, to any person obtaining a copy of
-      this software and associated documentation files (the "Software"), to deal in
-      the Software without restriction, including without limitation the rights to
-      use, copy, modify, merge, publish, distribute, sublicense, or sell copies of
-      the Software, and to permit persons to whom the Software is furnished to do so,
-      subject to the following conditions:
-
-      The above copyright notice and this permission notice shall be included in all
-      copies or substantial portions of the Software.
-
-      THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-      IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
-      FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
-      COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
-      IN AN ACTION OF CONTRACT, TORT OR OTHERWISE.
+ * blueprint@poetaster.de https://www.poetaster.org
+ * cv handling shim for marvelousMI hardware
 */
 #include "cv.h"
 #include "picodexed.h"
@@ -56,14 +33,14 @@ uint16_t CCVInput::Read (void)
     return (uint16_t)(sum / avg_);
 }
 
-// read accounting for deadzone
-bool CCVInput::ReadChanged (uint16_t *pVal, int deadband)
+// read accounting for minChange
+bool CCVInput::ReadChanged (uint16_t *pVal, int minChange)
 {
     uint16_t v = Read();
     int d = (int)v - (int)last_;
     if (d < 0) d = -d;
 
-    if (d >= deadband)
+    if (d >= minChange)
     {
         last_ = v;
         *pVal = v;
@@ -72,8 +49,9 @@ bool CCVInput::ReadChanged (uint16_t *pVal, int deadband)
     return false;
 }
 
-// CGate with extra guards since the single pin inputs on marvelousMI
+// Gate with extra guards since the single pin inputs on marvelousMI
 // bounce on inputs like those from kastle
+// on the other hand the threshold is too high for the volca modular?
 bool CGate::Init (uint gpio, uint16_t threshold_adc, uint debounce_ms, uint rejectms)
 {
     if (gpio < ADC_BASE_PIN || gpio >= ADC_BASE_PIN + (NUM_ADC_CHANNELS - 1))
@@ -149,7 +127,7 @@ uint16_t CGate::Raw (void) {
 #define GATE_DEBOUNCE_MS 20u
 #define GATE_rejectMS 50u // ignore gate right after a gate-off
 #define CV_AVG     15     // matches cv_avg in MarvelousMI
-#define CV_DEADBAND 16    // partial  scale before reporting a change
+#define CV_MIN_CHANGE 16    // partial  scale before reporting a change
 
 static CCVInput s_cv[4];
 static CGate    s_gate;
@@ -189,11 +167,11 @@ int cv_note (void)
 }
 
 // CV2..CV4 (index 1..3): true (and *pVal updated) 
-// when moved by >= deadband as in pikobeats
+// when moved by >= minChange as in pikobeats
 bool cv_changed (int idx, uint16_t *pVal)
 {
     if (idx < 1 || idx > 3) return false;
-    return s_cv[idx].ReadChanged (pVal, CV_DEADBAND);
+    return s_cv[idx].ReadChanged (pVal, CV_MIN_CHANGE);
 }
 
 // Debug accessors
