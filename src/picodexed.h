@@ -84,6 +84,9 @@ public:
     uint8_t GetFilterResonance (void);
     void SetLFOSpeed (uint8_t nSpeed);
     void SetLFOWaveform (uint8_t nWave);
+    uint8_t GetLFOWaveform (void);
+    void SetAlgorithm (uint8_t nAlgorithm);
+    uint8_t GetAlgorithm (void);
     void SetPitchBend (uint8_t nVal1, uint8_t nVal2);
     void SetMonoMode (bool bMono);
 

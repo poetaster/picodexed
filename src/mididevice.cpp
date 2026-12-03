@@ -444,7 +444,7 @@ void CMIDIDevice::MIDIMessageHandler (void)
             case NoteOff:
                 m_pSynth->keyup (m_Message.d1);
                 break;
-                
+
             case AfterTouchChannel:
                 m_pSynth->SetAfterTouch(m_Message.d1);
                 break;
@@ -455,23 +455,19 @@ void CMIDIDevice::MIDIMessageHandler (void)
                     case 0: // BANKSEL (MSB)
                         m_pSynth->BankSelectMSB(m_Message.d2);
                         break;
-                        
                     case 1: // Modulation Wheel
                         m_pSynth->SetModWheel(m_Message.d2);
                         break;
-                        
+
                     case 2: // Breath Controller
                         m_pSynth->SetBreathControl(m_Message.d2);
                         break;
-                        
                     case 4: // Foot pedal
                         m_pSynth->SetFootControl(m_Message.d2);
                         break;
-                        
                     case 7: // Volume
                         m_pSynth->SetVolume(m_Message.d2);
                         break;
-                        
                     case 32: // BANKSEL (LSB)
                         m_pSynth->BankSelectLSB(m_Message.d2);
                         break;
@@ -479,19 +475,15 @@ void CMIDIDevice::MIDIMessageHandler (void)
                     case 64: // Sustain
                         m_pSynth->SetSustain(m_Message.d2);
                         break;
-                        
                     case 65: // Portamento
                         m_pSynth->SetPortamento(m_Message.d2);
                         break;
-                        
                     case 95: // Detune
                         m_pSynth->SetMasterTune(m_Message.d2);
                         break;
-                        
                     case 120: // All Sounds Off
                         m_pSynth->panic ();
                         break;
-
                     case 123: // All Notes Off
                         // As per "MIDI 1.0 Detailed Specification" v4.2
                         // From "ALL NOTES OFF" states:
@@ -501,21 +493,18 @@ void CMIDIDevice::MIDIMessageHandler (void)
                             m_pSynth->notesOff ();
                         }
                         break;
-                        
                     case 126: // Poly On
                         if (m_Message.d2 == 0)
                         {
                             m_pSynth->SetMonoMode(false);
                         }
                         break;
-                        
                     case 127: // Mono On
                         if (m_Message.d2 == 1)
                         {
                             m_pSynth->SetMonoMode(true);
                         }
                         break;
-                        
                     // Minilab 3 rotary encoders
                     // 
                     // in hex 72 is the general encoder 42 right or 3F left
@@ -536,8 +525,8 @@ void CMIDIDevice::MIDIMessageHandler (void)
                         m_pSynth->SetLFOSpeed(m_Message.d2);
                         break;
 
-                    case 76: // Enc 3 → Foot/Pedal
-                        m_pSynth->SetFootControl(m_Message.d2);
+                    case 76: // Enc 3 → FM algorithm (full 0-127 range maps to 32 algorithms)
+                        m_pSynth->SetAlgorithm(m_Message.d2);
                         break;
 
                     // Minilab 3 sliders
@@ -569,7 +558,6 @@ void CMIDIDevice::MIDIMessageHandler (void)
                         break;
                 }
                 break;
-        
         case ProgramChange:
             m_pSynth->ProgramChange(m_Message.d1);
             break;
@@ -581,7 +569,6 @@ void CMIDIDevice::MIDIMessageHandler (void)
         default:
             break;
         }
-        
         // Finished with this message now
         m_Message.processed = true;
     }
